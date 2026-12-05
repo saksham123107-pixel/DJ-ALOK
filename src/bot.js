@@ -48,7 +48,7 @@ client.lavalink = new LavalinkManager({
     },
   ],
   sendToShard: (guildId, payload) => client.guilds.cache.get(guildId)?.shard?.send(payload),
-  client: { id: config.clientId, username: "MusicBot" },
+  client: { id: config.clientId, username: "DJ ALOK" },
   autoSkip: true,
   playerOptions: {
     defaultSearchPlatform: config.searchPlatform,

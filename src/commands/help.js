@@ -12,7 +12,7 @@ export async function execute(interaction, client) {
 
   const embed = new EmbedBuilder()
     .setColor(0x5865f2)
-    .setAuthor({ name: "Music bot commands", iconURL: eImage("bot") ?? undefined })
+    .setAuthor({ name: "DJ ALOK commands", iconURL: eImage("bot") ?? undefined })
     .setDescription(lines.join("\n"))
     .setFooter({
       text: `${client.commands.size} commands available`,
