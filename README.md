@@ -1,4 +1,4 @@
-# Discord Music Bot (Node.js + Lavalink v4)
+# DJ ALOK — Discord Music Bot (Node.js + Lavalink v4)
 
 A complete, ready-to-run Discord music bot using **discord.js v14** and
 **Lavalink 4.2.2** with the **YouTube plugin snapshot `e41dd95f`**. Slash
@@ -147,6 +147,9 @@ lose connection.
 | `/247 [action]` | Keep the bot in the voice channel 24/7 (enable, disable, status) |
 | `/lyrics [query]` | Lyrics for the current track or a search term (LRCLIB) |
 | `/invite` | Invite link to add the bot to another server |
+| `/filter <preset>` | Apply a Yukihana-style EQ preset, or `off` to reset |
+| `/history` | Show the tracks played recently in this server |
+| `/previous` | Play the track before the current one |
 | `/stats` | Servers, players, uptime, and Lavalink node health |
 | `/ping` | Gateway, round-trip, and Lavalink latency |
 | `/help` | List commands |

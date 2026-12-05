@@ -8,6 +8,7 @@ import { config } from "./config.js";
 import { nowPlayingEmbed } from "./utils/embeds.js";
 import { e, initEmojis } from "./utils/emojis.js";
 import { isAutoplayEnabled, queueRelatedTracks } from "./utils/autoplay.js";
+import { rememberTrack } from "./utils/history.js";
 import { ensurePanel, getPanelRef, handlePanelButton, refreshPanel } from "./utils/panel.js";
 import {
   allStay,
@@ -155,6 +156,7 @@ client.lavalink.on("trackStart", (player, track) => {
   if (!track) return;
 
   rememberStayTrack(player.guildId, track);
+  rememberTrack(player.guildId, track);
 
   ensurePanel(client, player, track)
     .then((message) => {

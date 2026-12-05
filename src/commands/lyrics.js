@@ -70,7 +70,7 @@ export async function execute(interaction, client) {
     const response = await fetch(`${SEARCH_URL}?q=${encodeURIComponent(search)}`, {
       headers: {
         Accept: "application/json",
-        "User-Agent": "PRIME-MUSIC/1.0 (https://github.com/saksham123107-pixel/PRIME-MUSIC)",
+        "User-Agent": "DJ-ALOK/1.0 (https://github.com/saksham123107-pixel/PRIME-MUSIC)",
       },
       signal: AbortSignal.timeout(8_000),
     });
