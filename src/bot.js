@@ -2,7 +2,14 @@ import "dotenv/config";
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { Client, Collection, GatewayIntentBits, MessageFlags } from "discord.js";
+import {
+  Client,
+  Collection,
+  EmbedBuilder,
+  GatewayIntentBits,
+  MessageFlags,
+  PermissionFlagsBits,
+} from "discord.js";
 import { LavalinkManager } from "lavalink-client";
 import { config } from "./config.js";
 import { nowPlayingEmbed } from "./utils/embeds.js";
@@ -327,8 +334,72 @@ client.on("interactionCreate", async (interaction) => {
   }
 });
 
+// A welcome is sent only for servers joined while the bot is already running.
+// On startup every existing guild is marked as welcomed so restarts never spam.
+const welcomedGuilds = new Set();
+
+function welcomeChannel(guild, me) {
+  const canSend = (channel) => {
+    if (!channel?.isTextBased() || channel.isDMBased() || channel.isVoiceBased()) return false;
+    const permissions = channel.permissionsFor(me);
+    return (
+      permissions?.has(PermissionFlagsBits.ViewChannel) &&
+      permissions.has(PermissionFlagsBits.SendMessages) &&
+      permissions.has(PermissionFlagsBits.EmbedLinks)
+    );
+  };
+
+  if (canSend(guild.systemChannel)) return guild.systemChannel;
+
+  return (
+    guild.channels.cache
+      .filter((channel) => canSend(channel))
+      .sort((a, b) => a.position - b.position)
+      .first() ?? null
+  );
+}
+
+async function sendWelcome(guild) {
+  try {
+    const me = guild.members.me ?? (await guild.members.fetchMe());
+    const channel = welcomeChannel(guild, me);
+    if (!channel) return;
+
+    const embed = new EmbedBuilder()
+      .setColor(0x5865f2)
+      .setAuthor({ name: "DJ ALOK", iconURL: client.user.displayAvatarURL() })
+      .setTitle(`Thanks for adding me to ${guild.name}!`)
+      .setDescription(
+        "I play music from YouTube, SoundCloud, and direct links in **this server's** voice channels.\n\n" +
+          "**Quick start**\n" +
+          "1. Join a voice channel\n" +
+          "2. Run `/play <song name or URL>`\n" +
+          "3. Use the panel to pause, skip, loop, and change volume\n\n" +
+          "Every server has its own queue, panel, and 24/7 state — playback here never touches another server."
+      )
+      .addFields({
+        name: "Useful commands",
+        value: "`/play` `/queue` `/nowplaying` `/filter` `/247` `/help`",
+      })
+      .setFooter({ text: "DJ ALOK • Music", iconURL: client.user.displayAvatarURL() });
+
+    await channel.send({ embeds: [embed] });
+    console.log(`[guild] Welcomed in ${guild.name} (${guild.id}).`);
+  } catch (error) {
+    console.warn(`[guild] Could not send welcome in ${guild.id}: ${error?.message ?? error}`);
+  }
+}
+
+client.on("guildCreate", (guild) => {
+  if (!client.isReady()) return;
+  if (welcomedGuilds.has(guild.id)) return;
+  welcomedGuilds.add(guild.id);
+  sendWelcome(guild);
+});
+
 client.once("clientReady", async () => {
   console.log(`[bot] Logged in as ${client.user.tag}`);
+  for (const guild of client.guilds.cache.values()) welcomedGuilds.add(guild.id);
   await initEmojis(client);
 
   try {

@@ -37,7 +37,11 @@ function controlButton(id, label, emoji, style = ButtonStyle.Secondary, disabled
   return button;
 }
 
-export function buildPlayerPanel(player, track = player?.queue?.current ?? null) {
+export function buildPlayerPanel(
+  player,
+  track = player?.queue?.current ?? null,
+  guildName = null
+) {
   const info = track?.info ?? null;
   const paused = Boolean(player?.paused);
   const mode = loopLabel(player?.repeatMode);
@@ -102,6 +106,12 @@ export function buildPlayerPanel(player, track = player?.queue?.current ?? null)
     );
   }
 
+  if (guildName) {
+    container.addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(`-# ${truncate(guildName, 60)}`)
+    );
+  }
+
   const rowOne = new ActionRowBuilder().addComponents(
     controlButton("previous", "Prev", e("previous"), ButtonStyle.Secondary, !info || previous === 0),
     controlButton(
@@ -139,9 +149,13 @@ export function buildPlayerPanel(player, track = player?.queue?.current ?? null)
   return container;
 }
 
-export function playerPanelPayload(player, track = player?.queue?.current ?? null) {
+export function playerPanelPayload(
+  player,
+  track = player?.queue?.current ?? null,
+  guildName = null
+) {
   return {
-    components: [buildPlayerPanel(player, track)],
+    components: [buildPlayerPanel(player, track, guildName)],
     flags: PANEL_FLAGS,
     allowedMentions: { parse: [] },
   };
@@ -194,7 +208,8 @@ async function editPanel(client, ref, payload) {
 export async function refreshPanel(client, player, track = player?.queue?.current ?? null) {
   const ref = panels.get(player.guildId);
   if (!ref) return null;
-  return editPanel(client, ref, playerPanelPayload(player, track));
+  const guildName = client.guilds.cache.get(player.guildId)?.name ?? null;
+  return editPanel(client, ref, playerPanelPayload(player, track, guildName));
 }
 
 // A panel left over from before a restart is not tracked anymore. Remove old
@@ -260,7 +275,8 @@ async function ensurePanelInner(client, player, track, channelId) {
   await clearStalePanels(client, channel);
 
   try {
-    const message = await channel.send(playerPanelPayload(player, track));
+    const guildName = client.guilds.cache.get(player.guildId)?.name ?? null;
+    const message = await channel.send(playerPanelPayload(player, track, guildName));
     rememberPanel(player.guildId, message);
     return message;
   } catch (error) {
@@ -349,7 +365,9 @@ export async function handlePanelButton(interaction, client) {
     }
 
     const track = result?.idle ? null : player.queue.current;
-    const payload = playerPanelPayload(player, track);
+    const guildName =
+      interaction.guild?.name ?? client.guilds.cache.get(player.guildId)?.name ?? null;
+    const payload = playerPanelPayload(player, track, guildName);
     await interaction.update(payload);
 
     const ref = getPanelRef(player.guildId);

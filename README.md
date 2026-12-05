@@ -241,7 +241,28 @@ There is one panel per server. It is posted in the text channel where `/play`
 was used and follows the command if you switch channels. `/leave` deletes it.
 If the panel is deleted, the next track posts a fresh one. After a bot restart
 the next track replaces the old panel with a fresh one at the bottom of the
-channel instead of editing a buried message.
+channel instead of editing a buried message. The server name is shown at the
+bottom of the panel so panels from different servers are easy to tell apart.
+
+## Multi-server
+
+The bot is public and can play in several servers at the same time. Every
+server gets its own Lavalink player, queue, history, autoplay flag, panel, and
+24/7 entry; nothing is shared between servers except the Lavalink node and the
+global slash-command list.
+
+- `/play` in a second server creates a second player and posts a panel in that
+  server's channel. It never edits or clears the first server's panel.
+- The `/play` confirmation names the voice channel and shows the queue position
+  in that server.
+- When the bot is added to a new server it sends a short welcome with the quick
+  start and useful commands. Restarts do not resend it.
+- Global commands work in every server; new or updated commands can take up to
+  an hour to propagate.
+
+The Lavalink node hosts all players in one session. Voice routing is per guild,
+so each server has an independent voice connection and can be paused, skipped,
+or filtered without affecting the others.
 
 ## 24/7 mode
 

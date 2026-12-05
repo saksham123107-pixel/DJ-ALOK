@@ -61,18 +61,23 @@ export async function execute(interaction, client) {
   }
 
   const wasIdle = !player.playing && !player.paused;
+  const voice = `<#${voiceChannel.id}>`;
 
   if (result.loadType === "playlist") {
     await player.queue.add(result.tracks);
     const name = result.playlist?.name ?? "Playlist";
+    const first = wasIdle ? 1 : player.queue.tracks.length - result.tracks.length + 1;
     await interaction.editReply(
-      `${e("plus")} Added **${result.tracks.length}** tracks from **${truncate(name, 80)}** to the queue.`
+      `${e("plus")} Added **${result.tracks.length}** tracks from **${truncate(name, 80)}** to the queue in ${voice}.` +
+        (wasIdle ? " Starting now." : ` First track at **#${first}**.`)
     );
   } else {
     const track = result.tracks[0];
     await player.queue.add(track);
+    const position = wasIdle ? 1 : player.queue.tracks.length;
     await interaction.editReply(
-      `${e("plus")} Added **${truncate(track.info.title, 80)}** \`${formatDuration(track.info.duration)}\` to the queue.`
+      `${e("plus")} Added **${truncate(track.info.title, 80)}** \`${formatDuration(track.info.duration)}\` to the queue in ${voice}.` +
+        (wasIdle ? " Starting now." : ` Position **#${position}**.`)
     );
   }
 
